@@ -113,18 +113,35 @@ try {
   for (const toggle of await driver.findElements(By.css('dialog [role="switch"]:not(:checked)'))) {
     await toggle.sendKeys(Key.SPACE);
   }
-  await wait(async () => (await driver.findElements(By.css("[data-widget]"))).length === 5, "Enable five widgets from the panel");
+  await wait(async () => (await driver.findElements(By.css("[data-widget]"))).length === 6, "Enable six widgets from the panel");
   await closePanel();
 
   const cardSizes = await script(`return [...document.querySelectorAll('[data-widget]')].map(e => {
     const r = e.getBoundingClientRect(); return [r.width, r.height];
   });`);
   assert.ok(cardSizes.every(size => JSON.stringify(size) === JSON.stringify(cardSizes[0])), "All default cards have exactly the same width and height");
-  assert.equal((await driver.findElements(By.css(".widget-menu"))).length, 5);
+  assert.equal((await driver.findElements(By.css(".widget-menu"))).length, 6);
   assert.equal((await driver.findElements(By.css(".widget-menu[open]"))).length, 0);
   await wait(async () => (await text('.list-select option:checked')) === "Default", "Legacy default list renamed");
   assert.deepEqual(await script('return browser.storage.local.get("lists").then(v => v.lists.lists[1])'),
     { id: "custom", label: "My list", tasks: [{ id: "saved", value: "Keep this task", completed: true }] });
+
+  await script('return browser.storage.local.set({ converter: { prefs: { system: "us", temperature: "f" }, history: [] } })');
+  const convertInput = await find('[data-widget="converter"] input[aria-label="Convert"]');
+  await convertInput.sendKeys("5 feet in cm");
+  await wait(async () => (await text('[data-widget="converter"] output')) === "152.4 cm", "Converter answers as you type");
+  await convertInput.sendKeys(Key.ENTER);
+  await convertInput.clear();
+  await convertInput.sendKeys("5 km");
+  await wait(async () => (await text('[data-widget="converter"] output')) === "3.10686 mi", "Converter uses the preferred unit system");
+  await convertInput.clear();
+  await convertInput.sendKeys("72 F");
+  await wait(async () => (await text('[data-widget="converter"] output')) === "72 °F"
+    && (await text('[data-widget="converter"] .converter-alternatives li')).includes("22.2222 °C"), "Converter keeps the preferred temperature scale");
+  assert.equal(await script(`const body = document.querySelector('[data-widget="converter"] .widget-body');
+    return body.scrollHeight - body.clientHeight`), 0, "Converter fits its card without scrolling");
+  await convertInput.sendKeys(Key.ESCAPE);
+  await wait(async () => (await text('[data-widget="converter"] .converter-history')).includes("5 feet in cm"), "Converter history is saved");
 
   const clockCard = await find('[data-widget="clocks"]');
   await driver.actions().move({ origin: await find(".customize-button") }).perform();
@@ -328,7 +345,7 @@ try {
   assert.match(await text(".tasks .task-row label"), /Read my notes/);
   assert.ok(await (await find(".tasks .task-row input")).isSelected());
   assert.equal((await driver.findElements(By.css('[data-widget="clocks"]'))).length, 0);
-  console.log(`Firefox ${version}: equal cards, widget menus, timer editing, list migration, reordering, wallpaper info, nine-point framing, zoom, black-bar pixels in landscape/portrait, cross-tab/reload persistence and native light/dark colors passed.`);
+  console.log(`Firefox ${version}: equal cards, widget menus, converter, timer editing, list migration, reordering, wallpaper info, nine-point framing, zoom, black-bar pixels in landscape/portrait, cross-tab/reload persistence and native light/dark colors passed.`);
 } finally {
   await driver.quit();
   await rm(imageDirectory, { recursive: true, force: true });

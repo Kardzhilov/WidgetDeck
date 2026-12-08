@@ -1,3 +1,4 @@
+import { Converter } from "./converter/index.jsx";
 import { Clock } from "./local/clock.jsx";
 import { FocusTimer } from "./local/focus-timer.jsx";
 import { Lists } from "./local/lists.jsx";
@@ -9,5 +10,6 @@ export const widgets = [
   { id: "clocks", title: "World clocks", description: "The time in your favorite cities", Component: Clock },
   { id: "focusTimer", title: "Focus timer", description: "Make time for focus and breaks", Component: FocusTimer },
   { id: "lists", title: "Lists", description: "Keep track of your to-dos", Component: Lists },
+  { id: "converter", title: "Converter", description: "Convert units, currencies, time zones and dates", Component: Converter },
   { id: "weather", title: "Weather", description: "The forecast for a place you choose", Component: Weather },
 ];

@@ -34,6 +34,8 @@ button:enabled:hover, input::file-selector-button:hover { background-color: var(
 button:enabled:active { background-color: var(--button-background-color-muted-active); }
 button:disabled { opacity: var(--button-opacity-disabled); cursor: default; }
 :focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-outline-offset); }
+/* Like moz-input-text, draw the ring inside text fields so scrolling cards can't clip it. */
+input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]):focus-visible { outline-offset: var(--focus-outline-inset); }
 a { color: var(--link-color); }
 summary { cursor: pointer; color: var(--muted); }
 details { margin-block-start: .65rem; }

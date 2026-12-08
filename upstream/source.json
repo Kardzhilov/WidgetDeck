@@ -10,6 +10,7 @@
     "toolkit/content/widgets/moz-toggle/moz-toggle.tokens.css",
     "toolkit/themes/shared/icons/settings.svg",
     "toolkit/themes/shared/icons/close.svg",
+    "toolkit/themes/shared/icons/edit-copy.svg",
     "toolkit/themes/shared/icons/arrow-up-12.svg",
     "toolkit/themes/shared/icons/arrow-down-12.svg",
     "browser/extensions/newtab/content-src",
