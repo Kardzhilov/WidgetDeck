@@ -2,12 +2,13 @@
 // License, v. 2.0. See https://mozilla.org/MPL/2.0/.
 import React, { useEffect, useState } from "react";
 import { perform, updateRecord, useRecord } from "../storage.js";
-import { initialTimer, formatTime, setTimerDuration, timeLeft, toggleTimer } from "./timer.js";
+import { initialTimer, formatTime, recordCompletion, sessionsToday, setTimerDuration, timeLeft, toggleTimer } from "./timer.js";
 import { WidgetMenu } from "../widget-menu.jsx";
 
+const PRESETS = { focus: [15, 25, 50], break: [5, 10, 15] };
 const change = (transform, success) => perform(updateRecord("timer", initialTimer, transform), success);
 
-export function FocusTimer() {
+export function FocusTimer({ main = false }) {
   const timer = useRecord("timer", initialTimer);
   const [, tick] = useState(0);
   const [editing, setEditing] = useState(null);
@@ -18,6 +19,11 @@ export function FocusTimer() {
     const handle = setInterval(() => tick(t => t + 1), 250);
     return () => clearInterval(handle);
   }, [running, timer.deadline]);
+  const finished = timer.deadline !== null && remaining === 0;
+  useEffect(() => {
+    if (finished && timer.mode === "focus" && timer.countedDeadline !== timer.deadline) change(t => recordCompletion(t, Date.now()));
+  }, [finished, timer.mode, timer.deadline, timer.countedDeadline]);
+  const sessions = sessionsToday(timer, Date.now());
   return <>
     <WidgetMenu title="Focus timer">
       <h3>Timer duration</h3>
@@ -33,7 +39,7 @@ export function FocusTimer() {
         <button>Save durations</button>
       </form>
     </WidgetMenu>
-    <div className="widget-body timer-body">
+    <div className={`widget-body timer-body${main ? " timer-main" : ""}`}>
     <div className="mode-tabs" aria-label="Timer mode">{["focus", "break"].map(mode =>
       <button key={mode} aria-pressed={timer.mode === mode} onClick={() => {
         setEditing(null);
@@ -55,6 +61,12 @@ export function FocusTimer() {
     </div>
     <div className="actions"><button onClick={() => change(t => toggleTimer(t, Date.now()))}>{running ? "Pause" : remaining === 0 ? "Start again" : "Start"}</button>
       <button onClick={() => change(t => ({ ...t, deadline: null, remaining: t[t.mode] }))}>Reset</button></div>
+    {main && <div className="timer-presets" role="group" aria-label={`${timer.mode === "focus" ? "Focus" : "Break"} length`}>
+      {PRESETS[timer.mode].map(minutes => <button key={minutes} aria-pressed={timer[timer.mode] === minutes * 60}
+        onClick={() => change(t => setTimerDuration(t, t.mode, minutes))}>{minutes} min</button>)}
+    </div>}
+    {main && <p className="timer-sessions">{sessions === 0 ? "No focus sessions finished today" :
+      `${sessions} focus ${sessions === 1 ? "session" : "sessions"} finished today`}</p>}
     {remaining === 0 && <p role="status">{timer.mode === "focus" ? "Nice work. Need a break?" : "Your break is over. Ready to focus?"}</p>}
     </div>
   </>;

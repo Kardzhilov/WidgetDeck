@@ -19,3 +19,8 @@ export function dropWidget(ids, id, target) {
   order.splice(to, 0, ...order.splice(from, 1));
   return order;
 }
+
+// The main widget always leads; the others keep their relative order.
+export function withMain(ids, main) {
+  return ids.includes(main) ? [main, ...ids.filter(id => id !== main)] : ids;
+}

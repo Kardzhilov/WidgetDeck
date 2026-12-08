@@ -22,13 +22,21 @@ function TextForm({ label, button, onSave, initialText = "", limit = 100 }) {
   </form>;
 }
 
-export function Lists() {
+export function Lists({ main = false }) {
   const { selected, lists, defaultLabelUpdated } = useRecord("lists", initial);
   useEffect(() => {
     if (!defaultLabelUpdated) change(value => value);
   }, [defaultLabelUpdated]);
   const list = lists.find(item => item.id === selected);
   const [editing, setEditing] = useState(null);
+  const [creating, setCreating] = useState(false);
+  const createList = (label, success) => {
+    const id = crypto.randomUUID();
+    change(value => ({ ...value, selected: id, lists: [...value.lists, { id, label, tasks: [] }] }), success);
+  };
+  const select = id => change(value => value.lists.some(l => l.id === id) ? { ...value, selected: id } : value);
+  const addTask = <TextForm label="Add a task" button="Add" onSave={(value, success) => changeTasks(tasks =>
+    [...tasks, { id: crypto.randomUUID(), value, completed: false }], success)} />;
   const updateList = (transform, success) => change(value => {
     if (!value.lists.some(item => item.id === selected)) throw new Error("This list has been removed in another tab.");
     return { ...value, lists: value.lists.map(item => item.id === selected ? transform(item) : item) };
@@ -45,10 +53,7 @@ export function Lists() {
   const completed = list.tasks.filter(task => task.completed);
   return <>
     <WidgetMenu title="Lists"><h3>Manage lists</h3>
-      <TextForm label="New list name" button="Create" limit={30} onSave={(label, success) => {
-        const id = crypto.randomUUID();
-        change(value => ({ ...value, selected: id, lists: [...value.lists, { id, label, tasks: [] }] }), success);
-      }} />
+      <TextForm label="New list name" button="Create" limit={30} onSave={createList} />
       <TextForm label="Rename this list" button="Rename" limit={30} onSave={(label, success) => updateList(item => ({ ...item, label }), success)} />
       <button disabled={lists.length < 2} onClick={() => {
         if (!window.confirm(`Delete "${list.label}" and its tasks?`)) return;
@@ -59,16 +64,32 @@ export function Lists() {
         });
       }}>Delete this list</button>
     </WidgetMenu>
-    <div className="widget-body">
-      <label className="list-select">List <select value={selected} onChange={event => {
-        const id = event.target.value;
-        change(value => value.lists.some(l => l.id === id) ? { ...value, selected: id } : value);
-      }}>{lists.map(l => <option key={l.id} value={l.id}>{l.label}</option>)}</select></label>
-      <TextForm label="Add a task" button="Add" onSave={(value, success) => changeTasks(tasks =>
-        [...tasks, { id: crypto.randomUUID(), value, completed: false }], success)} />
+    {main ? <div className="widget-body lists-main">
+      <div className="list-tabs" role="group" aria-label="Lists">
+        {lists.map(l => <button key={l.id} aria-pressed={l.id === selected} onClick={() => select(l.id)}>{l.label}</button>)}
+        <button className="new-list-button" aria-expanded={creating} onClick={() => setCreating(!creating)}>+ New list</button>
+      </div>
+      {creating && <TextForm label="New list name" button="Create" limit={30} onSave={(label, success) =>
+        createList(label, () => { success(); setCreating(false); })} />}
+      <div className="list-columns">
+        <section aria-labelledby="open-tasks-heading">
+          <h3 id="open-tasks-heading">To do ({list.tasks.length - completed.length})</h3>
+          {addTask}
+          {!list.tasks.length && <img className="empty-list" width="75" height="66" src={emptyListImage} alt="" />}
+          <ul className="tasks">{list.tasks.filter(t => !t.completed).map(taskRow)}</ul>
+        </section>
+        <section aria-labelledby="done-tasks-heading">
+          <h3 id="done-tasks-heading">Completed ({completed.length})</h3>
+          {completed.length ? <ul className="tasks">{completed.map(taskRow)}</ul> : <p className="list-empty-note">Ticked tasks move here.</p>}
+        </section>
+      </div>
+    </div> : <div className="widget-body">
+      <label className="list-select">List <select value={selected} onChange={event => select(event.target.value)}>
+        {lists.map(l => <option key={l.id} value={l.id}>{l.label}</option>)}</select></label>
+      {addTask}
       {!list.tasks.length && <img className="empty-list" width="75" height="66" src={emptyListImage} alt="" />}
       <ul className="tasks">{list.tasks.filter(t => !t.completed).map(taskRow)}</ul>
       {completed.length > 0 && <details open={!list.tasks.some(task => !task.completed)}><summary>Completed ({completed.length})</summary><ul className="tasks">{completed.map(taskRow)}</ul></details>}
-    </div>
+    </div>}
   </>;
 }

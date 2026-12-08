@@ -28,3 +28,20 @@ export function setTimerDuration(timer, mode, minutes) {
     ...(timer.mode === mode ? { remaining: seconds, deadline: null } : {}),
   };
 }
+
+const localDay = time => {
+  const date = new Date(time);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+};
+
+// Counts a finished focus session once, even when several tabs notice it.
+export function recordCompletion(timer, now) {
+  if (timer.mode !== "focus" || timer.deadline === null || now < timer.deadline || timer.countedDeadline === timer.deadline) return timer;
+  const day = localDay(timer.deadline);
+  const count = timer.completed?.day === day ? timer.completed.count : 0;
+  return { ...timer, countedDeadline: timer.deadline, completed: { day, count: count + 1 } };
+}
+
+export function sessionsToday(timer, now) {
+  return timer.completed?.day === localDay(now) ? timer.completed.count : 0;
+}

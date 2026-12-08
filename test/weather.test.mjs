@@ -10,7 +10,7 @@ const forecast = { temperature: 10, high: 12, low: 2, code: 0, day: true, timezo
 const now = Date.UTC(2026, 4, 8, 8);
 const sample = {
   current: { temperature_2m: 10, weather_code: 0, is_day: 1, time: now / 1000 },
-  daily: { temperature_2m_max: [12], temperature_2m_min: [2] },
+  daily: { time: [0, 86400].map(offset => now / 1000 + offset), temperature_2m_max: [12, 14], temperature_2m_min: [2, 4], weather_code: [0, 61] },
   hourly: {
     time: [-3600, 0, 3600, 7200].map(offset => now / 1000 + offset),
     temperature_2m: [3, 10, 11, 12], weather_code: [3, 0, 1, 2], is_day: [1, 1, 1, 1],
@@ -103,6 +103,7 @@ test("mount is local-only; city search and forecast have separate explicit grant
   assert.equal(f.fetches[1].opts.credentials, "omit");
   assert.equal(session.state.status, "current");
   assert.deepEqual(session.state.cache.forecast.hours.map(h => h.temperature), [11, 12]);
+  assert.deepEqual(session.state.cache.forecast.days.map(d => [d.high, d.low, d.code]), [[12, 2, 0], [14, 4, 61]]);
   assert.equal(temperature(session.state.cache.forecast.temperature, "F"), 50);
   assert.deepEqual(condition(0, false), ["night-clear", "Clear night"]);
 });

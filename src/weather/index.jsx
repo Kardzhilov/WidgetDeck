@@ -58,11 +58,13 @@ function Setup({ state, session }) {
   );
 }
 
-function Conditions({ cache, unit, status }) {
+function Conditions({ cache, unit, status, main }) {
   const { forecast, savedAt } = cache;
   const [icon, description] = condition(forecast.code, forecast.day);
   const updated = new Date(savedAt);
   const time = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", timeZone: forecast.timezone });
+  const weekday = new Intl.DateTimeFormat(undefined, { weekday: "short", timeZone: forecast.timezone });
+  const days = main ? forecast.days ?? [] : [];
   return (
     <>
       <div className="weather-container">
@@ -78,7 +80,7 @@ function Conditions({ cache, unit, status }) {
         </div>
         {forecast.hours.length > 0 && <div className="forecast-row">
           <ul className="forecast-row-items" aria-label="Upcoming hours in local forecast time">
-            {forecast.hours.map(slot => {
+            {forecast.hours.slice(0, main ? undefined : 4).map(slot => {
               const [symbol, summary] = condition(slot.code, slot.day);
               return <li key={slot.time}>
                 <span>{temperature(slot.temperature, unit)}°</span>
@@ -89,6 +91,16 @@ function Conditions({ cache, unit, status }) {
           </ul>
         </div>}
       </div>
+      {days.length > 0 && <ul className="forecast-days" aria-label="Daily forecast">
+        {days.map((day, index) => {
+          const [symbol, summary] = condition(day.code, true);
+          return <li key={day.time}>
+            <span className="forecast-day-name">{index === 0 ? "Today" : weekday.format(day.time * 1000)}</span>
+            <span className={`weather-icon ${symbol}`} role="img" aria-label={summary} />
+            <span className="forecast-day-range"><strong>{temperature(day.high, unit)}°</strong> {temperature(day.low, unit)}°</span>
+          </li>;
+        })}
+      </ul>}
       <p className="weather-updated">
         {status === "current" ? "Updated " : "Saved forecast from "}
         <time dateTime={updated.toISOString()}>{updated.toLocaleString()}</time>
@@ -97,7 +109,7 @@ function Conditions({ cache, unit, status }) {
   );
 }
 
-export function Weather() {
+export function Weather({ main = false }) {
   const sessionRef = useRef(null);
   const menuRef = useRef(null);
   const [state, setState] = useState(initialState);
@@ -139,7 +151,7 @@ export function Weather() {
       </>}
       {state.setupError && <p role="alert">{state.setupError}</p>}
     </WidgetMenu>
-    <div className="widget-body weather-widget">
+    <div className={`widget-body weather-widget${main ? " weather-main" : ""}`}>
       {!state.ready
         ? <p role="status">{state.message || "Opening weather settings…"}</p>
         : setup
@@ -154,7 +166,7 @@ export function Weather() {
               <h3 className="weather-place">{state.location.label}</h3>
               {state.location.kind === "device" && <small className="weather-location-note">Approximate device location</small>}
               {state.location.labelError && <p role="status">{state.location.labelError}</p>}
-              {state.cache && <Conditions cache={state.cache} unit={state.unit} status={state.status} />}
+              {state.cache && <Conditions cache={state.cache} unit={state.unit} status={state.status} main={main} />}
               <div role="status">
                 {state.message || (loading && "Updating forecast…")}
               </div>

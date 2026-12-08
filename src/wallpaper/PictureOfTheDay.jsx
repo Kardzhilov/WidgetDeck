@@ -7,8 +7,9 @@
 // privileged Firefox components, preferences, telemetry, and the Merino feed.
 import React, { useEffect, useState } from "react";
 import { Attribution } from "./Attribution.jsx";
-import { useBlobUrl, useLibrary } from "./hooks.jsx";
-import { applyImage, cacheDaily, readDaily } from "./library.mjs";
+import { useBlobUrl, useLibrary, useStoredUrl } from "./hooks.jsx";
+import { applyImage, cacheDaily, changeLibrary, readDaily } from "./library.mjs";
+import { perform } from "../storage.js";
 import { commonsDay, fetchDailyPicture } from "./commons.mjs";
 import { WidgetMenu } from "../widget-menu.jsx";
 
@@ -58,7 +59,20 @@ function useDailyPicture(date, retry) {
   return state;
 }
 
-export function PictureOfTheDay() {
+const STRIP_SIZE = 8;
+
+function RecentWallpaper({ entry, active }) {
+  const { url } = useStoredUrl(entry.id);
+  return <li>
+    <button type="button" className="wallpaper-strip-item" aria-pressed={active} disabled={!url}
+      aria-label={`Use ${entry.title} as wallpaper`} title={entry.title}
+      onClick={() => perform(changeLibrary({ type: "select", id: entry.id }))}>
+      {url && <img src={url} alt="" loading="lazy" decoding="async" />}
+    </button>
+  </li>;
+}
+
+export function PictureOfTheDay({ main = false }) {
   const date = useToday();
   const [retry, setRetry] = useState(0);
   const { photo, error, loading, warning } = useDailyPicture(date, retry);
@@ -74,7 +88,7 @@ export function PictureOfTheDay() {
       <p>New pictures never change your wallpaper automatically.</p>
       <button disabled={loading} onClick={() => setRetry(n => n + 1)}>Refresh picture</button>
     </WidgetMenu>
-    <article className={`picture-of-the-day widget${src ? " has-picture" : ""}`}
+    <article className={`picture-of-the-day widget${src ? " has-picture" : ""}${main ? " is-main" : ""}`}
       aria-label="Daily Commons photograph">
       {src && <a className="picture-of-the-day-image-link" href={photo.sourceUrl}
         target="_blank" rel="noopener noreferrer">
@@ -107,6 +121,9 @@ export function PictureOfTheDay() {
             } finally { setSaving(false); }
           }}>{selected ? "✓ Wallpaper applied" : saving ? "Applying…" : "Set as wallpaper"}</button>}
         {failedSave && <span role="alert">{failedSave}</span>}
+        {main && entries.length > 0 && <ul className="wallpaper-strip" aria-label="Recent wallpapers">
+          {entries.slice(0, STRIP_SIZE).map(entry => <RecentWallpaper key={entry.id} entry={entry} active={entry.id === activeId} />)}
+        </ul>}
       </div>
     </article>
   </>;

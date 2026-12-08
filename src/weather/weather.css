@@ -88,3 +88,28 @@
   background-color: color-mix(in srgb, currentColor 8%, transparent);
   font-size: .75rem;
 }
+/* Main widget: a 12-hour strip and a week of daily highs and lows. */
+.weather-widget .forecast-days {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 0 0 10px; padding: 0; list-style: none;
+}
+.weather-widget .forecast-days li {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 10px;
+  background-color: color-mix(in srgb, currentColor 8%, transparent); font-size: .85rem;
+}
+.weather-widget .forecast-day-name { font-weight: 600; }
+.weather-widget .forecast-days .weather-icon { width: 28px; height: 28px; }
+.weather-widget .forecast-day-range { white-space: nowrap; color: var(--muted); }
+.weather-widget .forecast-day-range strong { color: var(--text-color); }
+.weather-main .weather-container { margin-block: 6px; gap: 8px; }
+.weather-main p { margin-block: 4px; }
+.weather-main .weather-place { margin: 0; }
+.weather-main .forecast-days li { padding: 5px 4px; gap: 2px; }
+.weather-main .forecast-days .weather-icon { width: 24px; height: 24px; }
+.weather-main .forecast-row { flex-basis: 100%; }
+.weather-main .weather-icon-column .weather-icon { width: 44px; height: 44px; }
+.weather-main .temperature-unit { font-size: 2.2rem; }
+@container (max-width: 560px) {
+  .weather-widget .forecast-days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .weather-widget .forecast-days li:nth-child(n + 5),
+  .weather-main .forecast-row-items li:nth-child(n + 6) { display: none; }
+}

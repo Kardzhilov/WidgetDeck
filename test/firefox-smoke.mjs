@@ -207,9 +207,34 @@ try {
   assert.equal(await script('return browser.storage.local.get("layout").then(v => v.layout.order[0])'), "lists", "Drag order persisted");
   await dragWidget("Lists", "clocks");
   await wait(async () => (await script('return document.querySelectorAll("[data-widget]")[2].dataset.widget')) === "lists", "Drag back to original slot");
+  await (await find('[aria-label="Show World clocks as the main widget"]')).click();
+  await wait(async () => (await script('return document.querySelector("[data-widget]")?.dataset.widget')) === "clocks", "Main widget leads the grid");
+  const mainBox = await script(`const main = document.querySelector("[data-main]").getBoundingClientRect();
+    const other = document.querySelector("[data-widget]:not([data-main])").getBoundingClientRect();
+    const grid = document.querySelector("[data-main]").parentElement.getBoundingClientRect();
+    return { width: main.width, gridWidth: grid.width, ratio: main.height / other.height, tiles: document.querySelectorAll(".clock-tile").length };`);
+  assert.ok(Math.abs(mainBox.width - mainBox.gridWidth) < 2, "Main widget spans the row");
+  assert.ok(Math.abs(mainBox.ratio - 1.5) < 0.01, "Main widget is 1.5 cards tall");
+  assert.ok(mainBox.tiles > 0, "Main clocks show tiles");
+  assert.equal(await script('return browser.storage.local.get("layout").then(v => v.layout.main)'), "clocks", "Main widget persisted");
   const clockToggle = await driver.findElement(By.xpath('//dialog//label[contains(., "World clocks")]/input'));
   await clockToggle.sendKeys(Key.SPACE);
   await wait(async () => !(await driver.findElements(By.css('[data-widget="clocks"]'))).length, "Hide clock");
+  assert.equal(await script('return browser.storage.local.get("layout").then(v => v.layout.main)'), null, "Hiding the main widget clears it");
+  await (await find('[aria-label="Show Converter as the main widget"]')).click();
+  await wait(async () => (await script('return document.querySelector("[data-main]")?.dataset.widget')) === "converter", "Converter becomes main");
+  const converterMain = await script(`const card = document.querySelector('[data-widget="converter"]');
+    const list = card.querySelector(".converter-examples").getBoundingClientRect();
+    const shown = [...card.querySelectorAll(".converter-examples li")].filter(item => {
+      const box = item.getBoundingClientRect();
+      return box.width > 0 && box.right <= list.right + 1 && box.bottom <= list.bottom + 1;
+    });
+    const body = card.querySelector(".widget-body");
+    return { examples: shown.map(item => item.querySelector(".converter-example-query").textContent), scroll: body.scrollHeight - body.clientHeight };`);
+  assert.ok(converterMain.examples.includes("5 feet in cm"), "Main converter shows example queries");
+  assert.equal(converterMain.scroll, 0, "Main converter fits without scrolling");
+  await (await find('[aria-label="Stop showing Converter as the main widget"]')).click();
+  await wait(async () => !(await driver.findElements(By.css("[data-main]"))).length, "Converter returns to a normal card");
   await openWallpapers();
   for (const color of ["red", "green"]) {
     const data = await script(`const canvas = document.createElement("canvas");
@@ -305,8 +330,10 @@ try {
   assert.match(await text("#wallpaper-credit"), /red.png[\s\S]*Smoke-test photographer/);
   await information.sendKeys(Key.ESCAPE);
   await wait(() => script('return !document.querySelector("#wallpaper-credit").matches(":popover-open")'), "Escape closes information");
+  const firstOrder = await script('return [...document.querySelectorAll("[data-widget]")].map(card => card.dataset.widget).join()');
+  assert.match(firstOrder, /^converter,pictureOfTheDay,lists/, "Former main widget stays first");
   await driver.switchTo().window(second);
-  await wait(async () => (await script('return document.querySelectorAll("[data-widget]")[1].dataset.widget')) === "lists", "Layout synchronized");
+  await wait(async () => (await script('return [...document.querySelectorAll("[data-widget]")].map(card => card.dataset.widget).join()')) === firstOrder, "Layout synchronized");
   await find(".wallpaper-background");
   await wait(() => script("return document.querySelector('.wallpaper-background > img')?.style.objectFit === 'contain'"), "Framing synchronized across tabs");
   await driver.navigate().refresh();

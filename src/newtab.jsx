@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { dropWidget, moveWidget, widgetOrder } from "./layout.js";
+import { dropWidget, moveWidget, widgetOrder, withMain } from "./layout.js";
 import { Icon } from "./icons.jsx";
 import { initializeStorage, perform, updateRecord, useRecord } from "./storage.js";
 import { WallpaperBackground, WallpaperSettings } from "./wallpaper/index.jsx";
@@ -9,14 +9,21 @@ import "./newtab.css";
 
 const ids = widgets.map(widget => widget.id);
 const byId = Object.fromEntries(widgets.map(widget => [widget.id, widget]));
-const initial = { order: ids, enabled: widgets.filter(w => w.defaultEnabled).map(w => w.id) };
+const initial = { order: ids, enabled: widgets.filter(w => w.defaultEnabled).map(w => w.id), main: null };
 function resolveLayout(saved) {
   // Old layouts listed hidden widgets instead. Keep their choices, not the old all-on default.
-  return { order: widgetOrder(ids, saved.order), enabled: saved.enabled ?? saved.order.filter(id => !saved.hidden.includes(id)) };
+  const enabled = saved.enabled ?? saved.order.filter(id => !saved.hidden.includes(id));
+  const main = enabled.includes(saved.main) && ids.includes(saved.main) ? saved.main : null;
+  return { order: withMain(widgetOrder(ids, saved.order), main), enabled, main };
 }
+// Moves act on the non-main widgets so the main one stays first.
+const rearrange = (layout, reorder) => {
+  const rest = layout.order.filter(id => id !== layout.main);
+  return { ...layout, order: withMain([...(layout.main ? [layout.main] : []), ...reorder(rest)], layout.main) };
+};
 const change = transform => perform(updateRecord("layout", initial, saved => transform(resolveLayout(saved))));
 
-function Customize({ order, enabled, dialog }) {
+function Customize({ order, enabled, main, dialog }) {
   const [reordering, setReordering] = useState(false);
   const [dragged, setDragged] = useState(null);
   const [over, setOver] = useState(null);
@@ -29,20 +36,22 @@ function Customize({ order, enabled, dialog }) {
       <button className="reorder-button" aria-pressed={reordering} onClick={() => setReordering(!reordering)}>{reordering ? "Finish reordering" : "Reorder"}</button></div>
     <ul className="widget-controls">{order.map((id, index) => {
       const { title, description } = byId[id];
-      const move = by => change(layout => ({ ...layout, order: moveWidget(layout.order, id, by) }));
+      const isMain = id === main;
+      const position = main ? index - 1 : index;
+      const move = by => change(layout => rearrange(layout, rest => moveWidget(rest, id, by)));
       return <li key={id} data-reorder-id={id} data-drop-target={over === id}
         onDragOver={event => {
-          if (!dragged || dragged === id) return;
+          if (!dragged || dragged === id || isMain) return;
           event.preventDefault();
           event.dataTransfer.dropEffect = "move";
           setOver(id);
         }} onDrop={event => {
-          if (!dragged) return;
+          if (!dragged || isMain) return;
           event.preventDefault();
-          change(layout => ({ ...layout, order: dropWidget(layout.order, dragged, id) }));
+          change(layout => rearrange(layout, rest => dropWidget(rest, dragged, id)));
           endDrag();
         }}>
-        {reordering && <button className="icon-button drag-handle" draggable
+        {reordering && <button className="icon-button drag-handle" draggable={!isMain} disabled={isMain}
           aria-label={`Drag ${title} to reorder`} title="Drag to reorder"
           onDragStart={event => {
             event.dataTransfer.setData("text/plain", id);
@@ -54,11 +63,17 @@ function Customize({ order, enabled, dialog }) {
         <input type="checkbox" role="switch" className="widget-switch" aria-labelledby={`label-${id}`} aria-describedby={description ? `desc-${id}` : undefined}
           checked={enabled.includes(id)} onChange={event => {
             const show = event.target.checked;
-            change(layout => ({ ...layout, enabled: show ? [...new Set([...layout.enabled, id])] : layout.enabled.filter(item => item !== id) }));
+            change(layout => ({ ...layout, main: !show && layout.main === id ? null : layout.main,
+              enabled: show ? [...new Set([...layout.enabled, id])] : layout.enabled.filter(item => item !== id) }));
           }} /></label>
+        <button className="icon-button main-toggle" aria-pressed={isMain}
+          aria-label={isMain ? `Stop showing ${title} as the main widget` : `Show ${title} as the main widget`}
+          title={isMain ? "Main widget" : "Make main widget"} onClick={() => change(layout => isMain
+            ? { ...layout, main: null }
+            : { ...layout, main: id, order: withMain(layout.order, id), enabled: [...new Set([...layout.enabled, id])] })}><Icon name={isMain ? "mainOn" : "main"} /></button>
         {reordering && <div className="move-controls">
-          <button className="icon-button move-up" title="Move up" aria-label={`Move ${title} up`} disabled={index === 0} onClick={() => move(-1)}><Icon name="up" /></button>
-          <button className="icon-button move-down" title="Move down" aria-label={`Move ${title} down`} disabled={index === order.length - 1} onClick={() => move(1)}><Icon name="down" /></button></div>}
+          <button className="icon-button move-up" title="Move up" aria-label={`Move ${title} up`} disabled={isMain || position === 0} onClick={() => move(-1)}><Icon name="up" /></button>
+          <button className="icon-button move-down" title="Move down" aria-label={`Move ${title} down`} disabled={isMain || index === order.length - 1} onClick={() => move(1)}><Icon name="down" /></button></div>}
       </li>;
     })}</ul>
     </section>
@@ -76,7 +91,7 @@ class WidgetBoundary extends React.Component {
 }
 
 function NewTab() {
-  const { order, enabled } = resolveLayout(useRecord("layout", initial));
+  const { order, enabled, main } = resolveLayout(useRecord("layout", initial));
   const visible = order.filter(id => enabled.includes(id));
   const dialog = useRef(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -102,12 +117,13 @@ function NewTab() {
       {error && <div role="alert" className="error">{error} <button onClick={() => setError("")}>Dismiss</button></div>}
       <div className="widgets-grid">{visible.map(id => {
         const { Component, title } = byId[id];
-        return <section className="widget-card" key={id} data-widget={id} aria-labelledby={`title-${id}`}>
-          <h2 className="widget-heading" id={`title-${id}`}>{title}</h2><WidgetBoundary><Component /></WidgetBoundary>
+        const isMain = id === main;
+        return <section className={`widget-card${isMain ? " main-widget" : ""}`} key={id} data-widget={id} data-main={isMain || undefined} aria-labelledby={`title-${id}`}>
+          <h2 className="widget-heading" id={`title-${id}`}>{title}</h2><WidgetBoundary><Component main={isMain} /></WidgetBoundary>
         </section>;
       })}</div>
     </main>
-    {settingsOpen && <Customize order={order} enabled={enabled} dialog={dialog} />}
+    {settingsOpen && <Customize order={order} enabled={enabled} main={main} dialog={dialog} />}
   </>;
 }
 

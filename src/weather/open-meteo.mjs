@@ -9,6 +9,9 @@ export const DEVICE_ACCESS = {
   permissions: ["geolocation"],
 };
 export const CACHE_LIFETIME = 30 * 60 * 1000;
+// The card shows the next 4 hours; the main widget shows 12 hours and a week.
+export const FORECAST_HOURS = 12;
+export const FORECAST_DAYS = 7;
 
 const within = (value, limit) => Number.isFinite(value) && Math.abs(value) <= limit;
 const rounded = value => Math.round(value * 10) / 10;
@@ -78,8 +81,8 @@ export async function getForecast(location, fetcher, signal) {
   const url = new URL("/v1/forecast", FORECAST_ORIGIN);
   url.search = new URLSearchParams({
     latitude: String(location.latitude), longitude: String(location.longitude),
-    current: "temperature_2m,weather_code,is_day", daily: "temperature_2m_max,temperature_2m_min",
-    hourly: "temperature_2m,weather_code,is_day", forecast_days: "2",
+    current: "temperature_2m,weather_code,is_day", daily: "temperature_2m_max,temperature_2m_min,weather_code",
+    hourly: "temperature_2m,weather_code,is_day", forecast_days: String(FORECAST_DAYS),
     temperature_unit: "celsius", timezone: "auto", timeformat: "unixtime",
   });
   const { current, daily, hourly, timezone } = await json(url, fetcher, signal);
@@ -91,11 +94,17 @@ export async function getForecast(location, fetcher, signal) {
         day: hourly.is_day?.[i] !== 0,
       });
     }
-    if (hours.length === 4) break;
+    if (hours.length === FORECAST_HOURS) break;
+  }
+  const days = [];
+  for (const [i, time] of (daily?.time || []).entries()) {
+    const high = daily.temperature_2m_max?.[i], low = daily.temperature_2m_min?.[i];
+    if (Number.isFinite(time) && Number.isFinite(high) && Number.isFinite(low)) days.push({ time, high, low, code: daily.weather_code?.[i] });
+    if (days.length === FORECAST_DAYS) break;
   }
   const forecast = {
     temperature: current?.temperature_2m, code: current?.weather_code, day: current?.is_day !== 0,
-    high: daily?.temperature_2m_max?.[0], low: daily?.temperature_2m_min?.[0], hours, timezone,
+    high: daily?.temperature_2m_max?.[0], low: daily?.temperature_2m_min?.[0], hours, days, timezone,
   };
   if (!validForecast(forecast)) throw new Error("Invalid forecast");
   return forecast;
@@ -103,9 +112,12 @@ export async function getForecast(location, fetcher, signal) {
 
 export function validForecast(forecast) {
   if (![forecast?.temperature, forecast?.high, forecast?.low, forecast?.code].every(Number.isFinite)
-    || !Array.isArray(forecast.hours) || forecast.hours.length > 4
+    || !Array.isArray(forecast.hours) || forecast.hours.length > FORECAST_HOURS
     || !forecast.hours.every(h => Number.isFinite(h?.temperature) && Number.isFinite(h?.time)
       && Math.abs(h.time) <= 8.64e12)
+    // Forecasts cached before the weekly view have no days.
+    || (forecast.days !== undefined && (!Array.isArray(forecast.days) || forecast.days.length > FORECAST_DAYS
+      || !forecast.days.every(d => [d?.time, d?.high, d?.low].every(Number.isFinite) && Math.abs(d.time) <= 8.64e12)))
     || typeof forecast.timezone !== "string") return false;
   try {
     new Intl.DateTimeFormat("en", { timeZone: forecast.timezone });

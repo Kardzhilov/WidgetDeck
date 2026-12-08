@@ -99,9 +99,9 @@
 /* Firefox reveals the photographer, caption and scrim on hover or keyboard focus.
    Keep them visible on touchscreens, where there is no hover affordance. */
 @media (hover: hover) and (prefers-contrast: no-preference) {
-  [data-widget="pictureOfTheDay"]:has(.has-picture):not(:hover, :focus-within) > h2,
-  .picture-of-the-day.has-picture:not(:hover, :focus-within)::before,
-  .picture-of-the-day.has-picture:not(:hover, :focus-within) :is(.picture-of-the-day-toolbar, .picture-of-the-day-description) { opacity: 0; }
+  [data-widget="pictureOfTheDay"]:has(.has-picture:not(.is-main)):not(:hover, :focus-within) > h2,
+  .picture-of-the-day.has-picture:not(.is-main, :hover, :focus-within)::before,
+  .picture-of-the-day.has-picture:not(.is-main, :hover, :focus-within) :is(.picture-of-the-day-toolbar, .picture-of-the-day-description) { opacity: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-widget="pictureOfTheDay"] > h2, .picture-of-the-day::before,
@@ -244,4 +244,25 @@ body:has(.wallpaper-background) {
 .wallpaper-history-info {
   display: grid;
   gap: .25rem;
+}
+
+/* Main widget: caption and credits stay visible, with recent wallpapers to switch between. */
+.picture-of-the-day.is-main .picture-of-the-day-description { -webkit-line-clamp: 2; font-size: 1rem; max-inline-size: 60ch; }
+.picture-of-the-day.is-main .picture-of-the-day-details { grid-template-columns: 1fr auto; align-items: end; justify-items: stretch; }
+.picture-of-the-day.is-main .picture-of-the-day-details > * { grid-column: 1; justify-self: start; }
+.picture-of-the-day.is-main .picture-of-the-day-details > .wallpaper-strip { grid-column: 2; grid-row: 1 / span 4; align-self: end; }
+.wallpaper-strip { display: flex; gap: var(--space-xsmall); margin: 0; padding: 0; list-style: none; }
+.wallpaper-strip-item {
+  display: block; inline-size: 64px; block-size: 44px; padding: 0; overflow: hidden;
+  border: 2px solid rgb(255 255 255 / 50%); border-radius: var(--border-radius-small); background: rgb(0 0 0 / 30%);
+}
+.wallpaper-strip-item img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.wallpaper-strip-item:enabled:hover { border-color: white; }
+.wallpaper-strip-item[aria-pressed="true"] { border-color: var(--color-accent-primary, white); }
+@container (max-width: 760px) {
+  .wallpaper-strip li:nth-child(n + 5) { display: none; }
+}
+@container (max-width: 560px) {
+  .picture-of-the-day.is-main .picture-of-the-day-details { grid-template-columns: 1fr; }
+  .picture-of-the-day.is-main .picture-of-the-day-details > .wallpaper-strip { grid-column: 1; grid-row: auto; }
 }
