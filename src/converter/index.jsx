@@ -3,21 +3,15 @@ import { perform, updateRecord, useRecord } from "../storage.js";
 import { WidgetMenu } from "../widget-menu.jsx";
 import { fetchRates, ratesAreFresh } from "./currency.mjs";
 import { convert, resolvePreferences } from "./engine.mjs";
+import { EXAMPLE_GROUPS } from "./examples.mjs";
 import { CATEGORY_PREFERENCES } from "./units.mjs";
 import "./converter.css";
 
 const initial = { prefs: {}, history: [] };
-const HISTORY_LIMIT = 6;
+const HISTORY_LIMIT = 50;
 const CARD_HISTORY = 4;
 const RETRY_DELAY = 60 * 1000;
 const EXAMPLES = ["5 feet in cm", "72 F to C", "100 USD to EUR", "3pm EST to CET", "30 mpg to L/100km", "days until Christmas", "255 in hex"];
-// One example per category, listed when the converter is the main widget.
-const SHORTCUTS = [
-  ["Length", "5 feet in cm"], ["Weight", "150 lbs to kg"], ["Temperature", "72 F to C"], ["Cooking", "2 cups to ml"],
-  ["Speed", "60 mph to km/h"], ["Data", "100 Mbps to MB/s"], ["Energy", "100 kWh to joules"], ["Fuel", "30 mpg to L/100km"],
-  ["Pressure", "100 psi to bar"], ["Currency", "100 USD to EUR"], ["Time zones", "3pm EST to CET"],
-  ["Dates", "days until Christmas"], ["Number bases", "255 in hex"],
-];
 const COMMON_CURRENCIES = ["USD", "EUR", "GBP", "JPY", "CNY", "CAD", "AUD", "CHF", "SEK", "NOK", "DKK", "PLN", "INR", "BRL", "MXN", "ZAR"];
 const ISO_CURRENCIES = new Set(Intl.supportedValuesOf("currency"));
 const SYSTEM_NAMES = { metric: "Metric", us: "US customary", uk: "UK imperial" };
@@ -152,7 +146,7 @@ export function Converter({ main = false }) {
   } else if (result.status === "error") {
     body = <p className="converter-message">{result.message}</p>;
   } else if (main) {
-    body = <p className="converter-hint">Type units, currencies, time zones, dates or numbers to convert.</p>;
+    body = history.length ? null : <p className="converter-hint">Type units, currencies, time zones, dates or numbers to convert.</p>;
   } else {
     body = <HistoryList heading={history.length ? "Recent" : "Try"} choose={setQuery}
       items={(history.length ? history : EXAMPLES.map(text => ({ query: text }))).slice(0, CARD_HISTORY)} />;
@@ -173,19 +167,26 @@ export function Converter({ main = false }) {
     <WidgetMenu title="Converter"><Preferences stored={stored} locale={locale} rates={rates} history={history} /></WidgetMenu>
     {main ? <div className="widget-body converter converter-main">
       <div className="converter-primary">
-        <div className="converter-result" aria-live="polite">{body}</div>
-        {input}
-      </div>
-      <aside className="converter-aside" aria-label="Recent and examples">
-        {history.length > 0 && <div className="converter-recent"><HistoryList heading="Recent" items={history} choose={setQuery} /></div>}
-        <p className="converter-list-heading converter-examples-heading">Examples</p>
-        <ul className="converter-examples">
-          {SHORTCUTS.map(([label, example]) => <li key={label}>
-            <button aria-label={`${label}: ${example}`} onClick={() => setQuery(example)}>
-              <span className="converter-example-query">{example}</span><span className="converter-example-category">{label}</span>
+        {history.length > 0 && <ol className="converter-log" aria-label="History">
+          {history.map(item => <li key={item.query}>
+            <button onClick={() => setQuery(item.query)}>
+              <span className="converter-log-query">{item.query} =</span>
+              <span className="converter-log-output">{item.output}</span>
             </button>
           </li>)}
-        </ul>
+        </ol>}
+        {body && <div className="converter-result" aria-live="polite">{body}</div>}
+        {input}
+      </div>
+      <aside className="converter-aside" aria-label="Examples">
+        {EXAMPLE_GROUPS.map(([group, examples]) => <section key={group} className="converter-example-group">
+          <h3 className="converter-list-heading">{group}</h3>
+          <ul className="converter-examples">
+            {examples.map(example => <li key={example}>
+              <button onClick={() => setQuery(example)}>{example}</button>
+            </li>)}
+          </ul>
+        </section>)}
       </aside>
     </div> : <div className="widget-body converter">
       <div className="converter-result" aria-live="polite">{body}</div>

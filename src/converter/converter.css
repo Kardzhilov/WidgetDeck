@@ -52,44 +52,47 @@
 .converter-history-output { flex: none; max-inline-size: 50%; color: var(--muted); }
 .converter-more-units { margin-block: var(--space-small); }
 
-/* Main widget: conversion on the left, recent queries and shortcuts on the right. */
+/* Main widget: a scrolling history log above the input, and scrolling examples on the right. */
 .widget-body.converter-main { flex-direction: row; align-items: stretch; gap: var(--space-xlarge); }
 .converter-primary { display: flex; flex-direction: column; justify-content: flex-end; gap: var(--space-medium); flex: 3; min-width: 0; }
+.converter-main .converter-result { flex: none; }
 .converter-main .converter-answer output { font-size: 2.5rem; }
 .converter-main .converter-answer output.long { font-size: var(--font-size-heading-xlarge); }
-.converter-main .converter-alternatives { max-block-size: none; }
 .converter-main .converter-alternatives button { min-height: 32px; font-size: var(--font-size-root); }
 .converter-hint { color: var(--muted); font-size: var(--font-size-heading-medium); }
+/* History is stored newest first; column-reverse puts the newest entry next to the input and opens scrolled to it. */
+.converter-log {
+  display: flex; flex-direction: column-reverse; flex: 1 1 0; min-height: 0; margin: 0; padding: 0; list-style: none;
+  overflow-y: auto; scrollbar-width: thin;
+  mask-image: linear-gradient(transparent, black 24px);
+}
+.converter-log button {
+  display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-medium); inline-size: 100%;
+  min-height: 32px; padding: var(--space-xxsmall) var(--space-medium); border-color: transparent; border-radius: var(--border-radius-medium);
+  background: transparent; font-weight: normal; text-align: start;
+}
+.converter-log button:enabled:hover { background-color: var(--button-background-color-ghost-hover); }
+.converter-log-query { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.converter-log-output { flex: none; max-inline-size: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--font-weight-semibold); }
 .converter-aside {
-  display: flex; flex-direction: column; gap: var(--space-xsmall); flex: 2; min-width: 0; overflow: hidden;
-  padding-inline-start: var(--space-xlarge); border-inline-start: var(--card-border);
+  display: flex; flex-direction: column; gap: var(--space-medium); flex: 2; min-width: 0;
+  overflow-y: auto; scrollbar-width: thin;
+  padding-inline: var(--space-xlarge) var(--space-xsmall); border-inline-start: var(--card-border);
 }
-.converter-recent { flex: none; display: flex; flex-direction: column; gap: var(--space-xsmall); margin-block-end: var(--space-small); }
-.converter-recent .converter-history button { min-height: 28px; }
-/* Column-wrapping pushes examples that don't fit whole into a clipped second column, so none is cut in half. */
-.converter-examples {
-  display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start;
-  flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; overflow: hidden;
-}
-.converter-examples li { inline-size: 100%; }
+.converter-example-group { display: flex; flex-direction: column; gap: var(--space-xxsmall); }
+.converter-example-group h3 { margin: 0; font-weight: normal; }
+.converter-examples { display: flex; flex-wrap: wrap; gap: var(--space-xsmall); margin: 0; padding: 0; list-style: none; }
 .converter-examples button {
-  display: flex; justify-content: space-between; align-items: center; gap: var(--space-small); inline-size: 100%;
-  min-height: 28px; padding: 0 var(--space-medium); border-color: transparent; border-radius: var(--border-radius-circle);
-  background: transparent; font-size: var(--font-size-small); font-weight: normal; text-align: start;
+  min-height: 28px; padding: 0 var(--space-medium); border-radius: var(--border-radius-circle);
+  font-size: var(--font-size-small); font-weight: normal;
 }
-.converter-examples button:enabled:hover { background-color: var(--button-background-color-ghost-hover); }
-.converter-example-query { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.converter-example-category { flex: none; color: var(--muted); font-size: .75rem; }
-/* Narrow main card: the conversion takes the space and examples become one row of chips under it. */
+/* Narrow main card: the examples become a single sideways-scrolling row of chips under the input. */
 @container (max-width: 560px) {
   .widget-body.converter-main { flex-direction: column; gap: var(--space-medium); }
   .converter-primary { flex: 1; min-height: 0; }
-  .converter-aside { flex: none; padding: 0; border: 0; }
-  .converter-recent, .converter-examples-heading { display: none; }
-  .converter-examples { flex-direction: row; gap: var(--space-xsmall); max-block-size: 28px; }
-  .converter-examples li { inline-size: auto; }
-  .converter-examples button {
-    background: var(--button-background-color-muted); border-color: var(--button-border-color-muted);
-  }
-  .converter-example-category { display: none; }
+  .converter-aside { flex: none; flex-direction: row; overflow: auto hidden; padding: 0 0 var(--space-xxsmall); border: 0; }
+  .converter-example-group { flex: none; }
+  .converter-example-group h3 { display: none; }
+  .converter-examples { flex-wrap: nowrap; }
+  .converter-examples button { white-space: nowrap; }
 }

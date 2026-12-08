@@ -107,3 +107,8 @@ test("explains queries it cannot convert", () => {
   assert.match(convert("10 kg to m", context()).message, /weight to length/);
   assert.match(convert("5 xyz to cm", context()).message, /xyz/);
 });
+
+test("every example listed beside the main converter converts", async () => {
+  const { EXAMPLE_GROUPS } = await import("../src/converter/examples.mjs");
+  for (const [, examples] of EXAMPLE_GROUPS) for (const example of examples) answer(example);
+});

@@ -223,15 +223,29 @@ try {
   assert.equal(await script('return browser.storage.local.get("layout").then(v => v.layout.main)'), null, "Hiding the main widget clears it");
   await (await find('[aria-label="Show Converter as the main widget"]')).click();
   await wait(async () => (await script('return document.querySelector("[data-main]")?.dataset.widget')) === "converter", "Converter becomes main");
+  await closePanel();
+  await wait(async () => !(await script('return document.querySelector("dialog")?.open')), "Panel closes");
+  const converterInput = await find('[data-widget="converter"] input');
+  for (const query of ["1 atm to kPa", "255 in hex", "50 Hz to rad/s"]) {
+    await converterInput.clear();
+    await converterInput.sendKeys(query, Key.ENTER);
+  }
+  await converterInput.clear();
+  await wait(async () => (await driver.findElements(By.css('[data-widget="converter"] .converter-log li'))).length >= 3, "Main converter lists history above the input");
   const converterMain = await script(`const card = document.querySelector('[data-widget="converter"]');
-    const list = card.querySelector(".converter-examples").getBoundingClientRect();
-    const shown = [...card.querySelectorAll(".converter-examples li")].filter(item => {
-      const box = item.getBoundingClientRect();
-      return box.width > 0 && box.right <= list.right + 1 && box.bottom <= list.bottom + 1;
-    });
-    const body = card.querySelector(".widget-body");
-    return { examples: shown.map(item => item.querySelector(".converter-example-query").textContent), scroll: body.scrollHeight - body.clientHeight };`);
-  assert.ok(converterMain.examples.includes("5 feet in cm"), "Main converter shows example queries");
+    const log = card.querySelector(".converter-log"), input = card.querySelector("input").getBoundingClientRect();
+    const newest = card.querySelector(".converter-log li").getBoundingClientRect();
+    const body = card.querySelector(".widget-body"), aside = card.querySelector(".converter-aside");
+    return { newest: card.querySelector(".converter-log-query").textContent, newestAboveInput: newest.bottom <= input.top,
+      examples: aside.querySelectorAll("button").length, examplesScroll: getComputedStyle(aside).overflowY, logScroll: getComputedStyle(log).overflowY,
+      scroll: body.scrollHeight - body.clientHeight };`);
+  assert.equal(converterMain.newest, "50 Hz to rad/s =", "Newest history entry comes first");
+  assert.ok(converterMain.newestAboveInput, "History sits above the input");
+  assert.equal(converterMain.logScroll, "auto", "History scrolls");
+  assert.equal(converterMain.examplesScroll, "auto", "Examples scroll");
+  assert.ok(converterMain.examples > 50, "Main converter lists examples of every kind");
+  await (await find(".customize-button")).click();
+  await panelReady();
   assert.equal(converterMain.scroll, 0, "Main converter fits without scrolling");
   await (await find('[aria-label="Stop showing Converter as the main widget"]')).click();
   await wait(async () => !(await driver.findElements(By.css("[data-main]"))).length, "Converter returns to a normal card");

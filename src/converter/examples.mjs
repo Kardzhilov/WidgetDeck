@@ -1,0 +1,22 @@
+// Example queries listed beside the main converter, grouped by kind of conversion.
+export const EXAMPLE_GROUPS = [
+  ["Length & distance", ["5 feet in cm", "10 miles to km", "5 ft 11 in to m", "100 m to yards", "26.2 miles to km", "12 inches to cm"]],
+  ["Weight & mass", ["150 lbs to kg", "3 oz to grams", "70 kg to stone", "5 carats to grams"]],
+  ["Temperature", ["72 F to C", "-40 C to F", "300 K to C", "20 C + 5 C to C"]],
+  ["Volume & cooking", ["2 cups to ml", "1 gallon to liters", "3 tbsp to tsp", "500 ml to cups", "1½ cups to ml", "half a cup to tbsp"]],
+  ["Area", ["1 acre to m^2", "100 sq ft to m^2", "1 hectare to acres"]],
+  ["Speed", ["60 mph to km/h", "25 knots to km/h", "1 mach to m/s", "10 m/s to mph"]],
+  ["Data & bandwidth", ["100 Mbps to MB/s", "5 TB to GB", "1 GiB to MB", "4.7 GB to MiB"]],
+  ["Energy & power", ["100 kWh to joules", "100 BTU to joules", "1 kWh to calories", "10 eV to joules", "50 horsepower to kW", "2000 kcal to kJ"]],
+  ["Fuel economy", ["30 mpg to L/100km", "7 L/100km to mpg", "15 kWh per 100 km to Wh/km"]],
+  ["Pressure", ["100 psi to bar", "1 atm to kPa", "760 mmHg to torr", "1013 hPa to inHg"]],
+  ["Force", ["10 dynes to newtons", "50 lbf to N"]],
+  ["Angles", ["180 degrees to radians", "0.5 rad to arcminutes"]],
+  ["Frequency", ["2.4 GHz to MHz", "50 Hz to rad/s"]],
+  ["Combined units & maths", ["9.8 m/s^2 to ft/s^2", "60 miles per hour to km/h", "(2 m + 30 cm) * 3"]],
+  ["Currency", ["100 USD to EUR", "$50 to GBP", "10 pounds to euro", "1000 JPY to USD"]],
+  ["Time", ["45 days in hours", "90 min", "1 year to seconds"]],
+  ["Time zones", ["3pm EST to CET", "time in Tokyo"]],
+  ["Dates", ["days between Jan 1 and Nov 15", "1000 days from today", "days until Christmas", "Jan 31 + 1 month"]],
+  ["Number bases", ["255 in hex", "0b1010 in decimal", "42 to binary", "0xff + 1"]],
+];
