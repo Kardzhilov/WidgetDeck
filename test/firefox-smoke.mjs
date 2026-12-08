@@ -82,7 +82,7 @@ try {
   const first = await newTab();
   await find("[data-widget]");
   assert.match(await driver.getCurrentUrl(), /^moz-extension:\/\/[^/]+\/newtab\.html$/);
-  assert.equal(await driver.getTitle(), "WidgetDeck");
+  assert.equal(await driver.getTitle(), "New Tab");
   assert.equal(await script("return browser.runtime.getManifest().name"), "WidgetDeck");
   assert.equal(await script("return browser.runtime.id"), "newtab-plus@kardzhilov.github.io", "Existing add-on identity is preserved");
   assert.deepEqual(await script('return [...document.querySelectorAll("[data-widget]")].map(el => el.dataset.widget)'), ["pictureOfTheDay"]);
