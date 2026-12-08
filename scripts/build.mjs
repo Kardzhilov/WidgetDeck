@@ -41,6 +41,6 @@ for (const pkg of ["react", "react-dom", "scheduler"]) {
 }
 const source = JSON.parse(await readFile("upstream/source.json"));
 await writeFile("dist/licenses/SOURCES.txt",
-  `WidgetDeck source: https://github.com/Kardzhilov/firefox-new-tab-plus\n` +
+  `WidgetDeck source: https://github.com/Kardzhilov/WidgetDeck\n` +
   `Mozilla source: https://github.com/mozilla-firefox/firefox/tree/${source.commit}/browser/extensions/newtab\n` +
   "Mozilla-derived source and adaptations: Mozilla Public License 2.0. No affiliation with Mozilla.\n");
