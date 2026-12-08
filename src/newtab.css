@@ -80,7 +80,8 @@ h3 { font-size: var(--font-size-root); font-weight: var(--font-weight-heading); 
   gap: var(--space-medium); justify-content: center; align-items: start;
 }
 .widget-card, .error {
-  padding: var(--card-padding); background: var(--card); border: var(--card-border);
+  padding: var(--card-padding); background: color-mix(in srgb, var(--card) var(--widget-background-opacity, 100%), transparent);
+  border: var(--card-border);
   border-radius: var(--card-border-radius); box-shadow: var(--card-box-shadow);
 }
 .widget-card {
@@ -185,6 +186,11 @@ h3 { font-size: var(--font-size-root); font-weight: var(--font-weight-heading); 
 .drag-handle:active { cursor: grabbing; }
 .widget-controls li[data-drop-target="true"] { outline: var(--focus-outline); border-radius: var(--border-radius-small); }
 .wallpaper-options { margin: 0; border-top: var(--card-border); }
+.widget-appearance { display: grid; gap: var(--space-small); border-top: var(--card-border); padding-block-start: var(--space-xlarge); }
+.widget-appearance h3 { margin: 0; }
+.widget-appearance input { inline-size: 100%; margin: 0; }
+.widget-appearance small { color: var(--muted); font-size: var(--font-size-small); }
+.widget-appearance button { justify-self: start; }
 .wallpaper-options > summary { font-weight: var(--font-weight-heading); color: var(--text-color); }
 .wallpaper-options[open] > summary { margin-bottom: var(--space-large); }
 .widget-controls, .clocks-list, .tasks { list-style: none; padding: 0; }

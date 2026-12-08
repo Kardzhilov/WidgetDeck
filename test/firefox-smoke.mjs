@@ -16,6 +16,7 @@ const script = (code, ...args) => driver.executeScript(code, ...args);
 const button = async (label, scope = "") =>
   driver.findElement(By.xpath(`${scope}//button[normalize-space(.)="${label}"]`));
 const text = async css => (await find(css)).getText();
+const cardAlpha = () => script('return getComputedStyle(document.querySelector("[data-widget=\\"lists\\"]")).backgroundColor.match(/(?:\\/|rgba\\(.*,)\\s*([\\d.]+)\\)$/)?.[1] ?? "1"');
 const closePanel = async () => (await find(".close-button")).click();
 const openWallpapers = async () => (await find(".wallpaper-options > summary")).click();
 const imageDirectory = await mkdtemp(path.join(tmpdir(), "newtab-wallpaper-test-"));
@@ -223,6 +224,17 @@ try {
   assert.equal(await script('return browser.storage.local.get("layout").then(v => v.layout.main)'), null, "Hiding the main widget clears it");
   await (await find('[aria-label="Show Converter as the main widget"]')).click();
   await wait(async () => (await script('return document.querySelector("[data-main]")?.dataset.widget')) === "converter", "Converter becomes main");
+  assert.equal(await cardAlpha(), "1", "Widgets start fully opaque");
+  const panelBackground = await script('return getComputedStyle(document.querySelector("dialog")).backgroundColor');
+  await find("#widget-opacity");
+  await script(`const slider = document.querySelector("#widget-opacity");
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(slider, "90");
+    slider.dispatchEvent(new Event("input", { bubbles: true }));`);
+  await wait(() => script('return browser.storage.local.get("appearance").then(v => v.appearance?.widgetOpacity === 90)'), "Opacity slider saves");
+  await wait(async () => (await cardAlpha()) === "0.9", "Opacity slider makes widget backgrounds translucent");
+  assert.equal(await text('output[for="widget-opacity"]'), "90%");
+  assert.equal(await script('return browser.storage.local.get("appearance").then(v => v.appearance.widgetOpacity)'), 90, "Opacity persisted");
+  assert.equal(await script('return getComputedStyle(document.querySelector("dialog")).backgroundColor'), panelBackground, "Opacity leaves the panel unchanged");
   await closePanel();
   await wait(async () => !(await script('return document.querySelector("dialog")?.open')), "Panel closes");
   const converterInput = await find('[data-widget="converter"] input');
@@ -348,6 +360,7 @@ try {
   assert.match(firstOrder, /^converter,pictureOfTheDay,lists/, "Former main widget stays first");
   await driver.switchTo().window(second);
   await wait(async () => (await script('return [...document.querySelectorAll("[data-widget]")].map(card => card.dataset.widget).join()')) === firstOrder, "Layout synchronized");
+  await wait(async () => (await cardAlpha()) === "0.9", "Opacity synchronized across tabs");
   await find(".wallpaper-background");
   await wait(() => script("return document.querySelector('.wallpaper-background > img')?.style.objectFit === 'contain'"), "Framing synchronized across tabs");
   await driver.navigate().refresh();
@@ -358,6 +371,8 @@ try {
   await panelReady();
   await openWallpapers();
   assert.equal(await (await find("#wallpaper-fit")).getAttribute("value"), "contain");
+  await (await button("Reset opacity")).click();
+  await wait(async () => (await cardAlpha()) === "1", "Reset restores opaque widgets");
   await (await button("Reset framing")).click();
   await wait(() => script(`const image = document.querySelector('.wallpaper-background > img');
     return image.style.objectFit === 'cover' && image.style.objectPosition === '50% 50%' && image.style.transform === 'scale(1)';`), "Reset restores centered fill");

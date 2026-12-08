@@ -21,6 +21,22 @@ const rearrange = (layout, reorder) => {
   const rest = layout.order.filter(id => id !== layout.main);
   return { ...layout, order: withMain([...(layout.main ? [layout.main] : []), ...reorder(rest)], layout.main) };
 };
+const initialAppearance = { widgetOpacity: 100 };
+const changeAppearance = patch => perform(updateRecord("appearance", initialAppearance, saved => ({ ...saved, ...patch })));
+const widgetOpacity = appearance => Math.min(100, Math.max(0, Number(appearance.widgetOpacity) || 0));
+
+function WidgetAppearance() {
+  const opacity = widgetOpacity(useRecord("appearance", initialAppearance));
+  return <section className="panel-section widget-appearance" aria-labelledby="appearance-heading">
+    <h3 id="appearance-heading">Widget background</h3>
+    <label className="control-row" htmlFor="widget-opacity">Opacity <output htmlFor="widget-opacity">{opacity}%</output></label>
+    <input id="widget-opacity" type="range" min="0" max="100" step="5" value={opacity} aria-valuetext={`${opacity}%`}
+      aria-describedby="widget-opacity-help" onChange={event => changeAppearance({ widgetOpacity: Number(event.target.value) })} />
+    <small id="widget-opacity-help">Lower values let the wallpaper show through the widgets. Menus stay solid.</small>
+    <button type="button" disabled={opacity === 100} onClick={() => changeAppearance(initialAppearance)}>Reset opacity</button>
+  </section>;
+}
+
 const change = transform => perform(updateRecord("layout", initial, saved => transform(resolveLayout(saved))));
 
 function Customize({ order, enabled, main, dialog }) {
@@ -77,6 +93,7 @@ function Customize({ order, enabled, main, dialog }) {
       </li>;
     })}</ul>
     </section>
+    <WidgetAppearance />
     <details className="wallpaper-options"><summary>Wallpapers</summary><WallpaperSettings /></details>
   </dialog>;
 }
@@ -93,6 +110,7 @@ class WidgetBoundary extends React.Component {
 function NewTab() {
   const { order, enabled, main } = resolveLayout(useRecord("layout", initial));
   const visible = order.filter(id => enabled.includes(id));
+  const opacity = widgetOpacity(useRecord("appearance", initialAppearance));
   const dialog = useRef(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [error, setError] = useState("");
@@ -113,7 +131,7 @@ function NewTab() {
     <WallpaperBackground />
     <button className="customize-button icon-button" title="Customize new tab" aria-label="Customize new tab"
       aria-haspopup="dialog" aria-expanded={settingsOpen} onClick={() => setSettingsOpen(true)} />
-    <main className="dashboard" aria-label="New tab widgets">
+    <main className="dashboard" aria-label="New tab widgets" style={{ "--widget-background-opacity": `${opacity}%` }}>
       {error && <div role="alert" className="error">{error} <button onClick={() => setError("")}>Dismiss</button></div>}
       <div className="widgets-grid">{visible.map(id => {
         const { Component, title } = byId[id];

@@ -39,6 +39,10 @@ In the personalization panel, press the wide-card button beside a widget to make
 
 In narrow windows, the main widget simplifies its layout so it still fits without scrolling.
 
+### Widget background
+
+Under **Widget background** in the personalization panel, the **Opacity** slider sets how solid the widget cards are, from 0% (the wallpaper shows fully through) to 100% (the default). Text, controls and menus stay solid. The setting applies immediately, syncs across tabs and is saved locally; **Reset opacity** restores 100%.
+
 Choose **Reorder** to move widgets using the arrow buttons or by dragging their dotted handles, or expand **Wallpapers** to import an image from a file or HTTPS URL. Daily-photo wallpaper titles and credits are tucked behind the bottom-corner **i** bubble; click it for attribution. The 20 most recently used distinct wallpapers are stored on-device and can be restored offline or removed individually. Deleting the active one restores the previous one; an empty history returns to the plain light/dark background. Settings, lists and timer state are shared between the extension's tabs, not uploaded or synchronized to a Firefox account.
 
 Under **Wallpapers → Image framing**, choose **Fill screen** to crop around one of nine focus points and zoom from 100–300%, or **Fit whole image** to keep the complete image visible with black bars where needed. Fit locks the displayed zoom to 100%; switching back to Fill restores your zoom. Framing applies to all wallpapers, updates immediately across tabs, and is saved locally. The default remains centered Fill at 100%; **Reset framing** restores it.
