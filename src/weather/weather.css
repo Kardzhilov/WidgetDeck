@@ -1,0 +1,90 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+/* Adapted from Firefox's Widgets/Weather/_Weather.scss (33d569888c77). */
+.weather-widget {
+  min-width: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.weather-empty { display: flex; height: 100%; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.weather-location-note { color: var(--muted); font-size: var(--font-size-small); }
+.widget-menu-panel .weather-actions { display: flex; flex-wrap: wrap; gap: var(--space-small); margin-block: var(--space-medium); }
+.widget-menu-panel .weather-search-container input { width: 100%; }
+.widget-menu-panel .weather-results { padding-inline-start: 0; list-style: none; }
+.widget-menu-panel .weather-results li { margin-block: var(--space-xsmall); }
+.widget-menu-panel .weather-device-choice p { line-height: 1.45; }
+.weather-widget .widget-title-bar,
+.weather-widget .weather-search-container,
+.weather-widget .weather-actions,
+.weather-widget .weather-conditions-view {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.weather-widget .widget-title-bar { align-items: start; justify-content: space-between; }
+.weather-widget .widget-title h3 { margin: 0; font-size: 1rem; }
+.weather-widget p { margin-block: 10px; }
+.weather-widget .weather-search-container { align-items: end; flex-wrap: wrap; }
+.weather-widget .weather-search-container label { flex: 1 1 12em; font-weight: 600; }
+.weather-widget .weather-search-container input { display: block; width: 100%; margin-top: 4px; box-sizing: border-box; }
+.weather-widget button:not(:disabled), .weather-widget select:not(:disabled) { cursor: pointer; }
+.weather-widget .weather-actions { flex-wrap: wrap; margin-block: 10px; }
+.weather-widget .weather-device-choice { border-top: 1px solid var(--line); padding-block: 8px; }
+.weather-widget .weather-results { padding-inline-start: 0; list-style: none; }
+.weather-widget .weather-results li { margin-block: 4px; }
+.weather-widget .weather-results button { text-align: start; }
+.weather-widget .weather-unit-label { display: flex; align-items: center; gap: 5px; font-size: .85rem; }
+.weather-widget .weather-container { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-block: 14px; }
+.weather-widget .weather-conditions-view { flex: 1 1 auto; }
+.weather-widget .weather-icon-column {
+  padding: 6px;
+  border-radius: 10px;
+  background-color: color-mix(in srgb, #69aef7 18%, transparent);
+}
+.weather-widget .weather-icon {
+  display: block;
+  width: 22px;
+  height: 22px;
+  background: center / contain no-repeat;
+}
+.weather-widget .weather-icon-column .weather-icon { width: 32px; height: 32px; }
+/* Firefox browser/themes/shared/weather at 33d569888c77; use ordinary SVG
+ * colors instead of chrome-only context-fill/context-stroke. */
+.weather-widget .weather-icon.sunny { background-image: url("./icons/sunny.svg"); }
+.weather-widget .weather-icon.mostly-sunny { background-image: url("./icons/mostly-sunny.svg"); }
+.weather-widget .weather-icon.partly-sunny { background-image: url("./icons/partly-sunny.svg"); }
+.weather-widget .weather-icon.cloudy { background-image: url("./icons/cloudy.svg"); }
+.weather-widget .weather-icon.night-clear { background-image: url("./icons/night-clear.svg"); }
+.weather-widget .weather-icon.night-mostly-clear { background-image: url("./icons/night-mostly-clear.svg"); }
+.weather-widget .weather-icon.fog { background-image: url("./icons/fog.svg"); }
+.weather-widget .weather-icon.showers { background-image: url("./icons/showers.svg"); }
+.weather-widget .weather-icon.freezing-rain { background-image: url("./icons/freezing-rain.svg"); }
+.weather-widget .weather-icon.rain { background-image: url("./icons/rain.svg"); }
+.weather-widget .weather-icon.snow { background-image: url("./icons/snow.svg"); }
+.weather-widget .weather-icon.thunderstorms { background-image: url("./icons/thunderstorms.svg"); }
+.weather-widget .weather-icon.unknown::before { content: "—"; }
+.weather-widget .weather-info-row { display: flex; flex-direction: column; }
+.weather-widget .temperature-unit { font-size: 1.55rem; line-height: 1.15; }
+.weather-widget .high-low-row, .weather-widget .weather-updated,
+.weather-widget .weather-data-credit { font-size: .8rem; }
+.weather-widget .forecast-row { flex: 1 1 auto; }
+.weather-widget .forecast-row-items {
+  list-style: none;
+  display: flex;
+  justify-content: space-around;
+  gap: 4px;
+  padding: 0;
+  margin: 0;
+}
+.weather-widget .forecast-row-items li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 1 0;
+  padding: 5px 2px;
+  border-radius: 6px;
+  background-color: color-mix(in srgb, currentColor 8%, transparent);
+  font-size: .75rem;
+}

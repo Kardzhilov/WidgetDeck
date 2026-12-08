@@ -1,0 +1,26 @@
+{
+  "repository": "https://github.com/mozilla-firefox/firefox.git",
+  "tag": "FIREFOX_161_0_1_RELEASE",
+  "commit": "33d569888c777e03a147c8318550602589eca55d",
+  "paths": [
+    "LICENSE",
+    "toolkit/content/licenses/mpl.html",
+    "toolkit/themes/shared/design-system/dist/tokens-shared.css",
+    "toolkit/themes/shared/design-system/dist/tokens-brand.css",
+    "toolkit/content/widgets/moz-toggle/moz-toggle.tokens.css",
+    "toolkit/themes/shared/icons/settings.svg",
+    "toolkit/themes/shared/icons/close.svg",
+    "toolkit/themes/shared/icons/arrow-up-12.svg",
+    "toolkit/themes/shared/icons/arrow-down-12.svg",
+    "browser/extensions/newtab/content-src",
+    "browser/extensions/newtab/common",
+    "browser/extensions/newtab/lib/Widgets",
+    "browser/extensions/newtab/lib/Wallpapers",
+    "browser/extensions/newtab/lib/WeatherFeed.sys.mjs",
+    "browser/extensions/newtab/data/content/assets/lists-empty-state-comet.svg",
+    "browser/extensions/newtab/data/content/assets/wallpaper-landscape-planet.svg",
+    "browser/themes/shared/weather",
+    "browser/extensions/newtab/manifest.json",
+    "browser/locales/en-US/browser/newtab/newtab.ftl"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "widgetdeck",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MPL-2.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "extract": "node scripts/extract.mjs",
+    "build": "node scripts/build.mjs",
+    "lint:extension": "web-ext lint --source-dir dist",
+    "package": "npm run build && web-ext build --source-dir dist --overwrite-dest",
+    "start": "npm run build && web-ext run --source-dir dist",
+    "test": "node --test test/*.test.mjs",
+    "test:firefox": "npm run package && node test/firefox-smoke.mjs"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "selenium-webdriver": "4.35.0",
+    "web-ext": "10.9.0"
+  }
+}
