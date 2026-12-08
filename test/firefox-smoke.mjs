@@ -114,14 +114,14 @@ try {
   for (const toggle of await driver.findElements(By.css('dialog [role="switch"]:not(:checked)'))) {
     await toggle.sendKeys(Key.SPACE);
   }
-  await wait(async () => (await driver.findElements(By.css("[data-widget]"))).length === 6, "Enable six widgets from the panel");
+  await wait(async () => (await driver.findElements(By.css("[data-widget]"))).length === 7, "Enable all seven widgets from the panel");
   await closePanel();
 
   const cardSizes = await script(`return [...document.querySelectorAll('[data-widget]')].map(e => {
     const r = e.getBoundingClientRect(); return [r.width, r.height];
   });`);
   assert.ok(cardSizes.every(size => JSON.stringify(size) === JSON.stringify(cardSizes[0])), "All default cards have exactly the same width and height");
-  assert.equal((await driver.findElements(By.css(".widget-menu"))).length, 6);
+  assert.equal((await driver.findElements(By.css(".widget-menu"))).length, 7);
   assert.equal((await driver.findElements(By.css(".widget-menu[open]"))).length, 0);
   await wait(async () => (await text('.list-select option:checked')) === "Default", "Legacy default list renamed");
   assert.deepEqual(await script('return browser.storage.local.get("lists").then(v => v.lists.lists[1])'),
@@ -261,6 +261,40 @@ try {
   assert.equal(converterMain.scroll, 0, "Main converter fits without scrolling");
   await (await find('[aria-label="Stop showing Converter as the main widget"]')).click();
   await wait(async () => !(await driver.findElements(By.css("[data-main]"))).length, "Converter returns to a normal card");
+  await closePanel();
+  await wait(async () => !(await script('return document.querySelector("dialog")?.open')), "Panel closes for calculator");
+  const calculatorKey = async key => (await find(`[data-widget="calculator"] [data-key="${key}"]`)).click();
+  const calculatorInput = await find('[data-widget="calculator"] input');
+  const calculatorState = () => script(`const card = document.querySelector('[data-widget="calculator"]');
+    return [card.querySelector("input").value, card.querySelector(".calculator-status-text").textContent];`);
+  for (const key of ["7", "×", "parenthesis", "8", "+", "2", "parenthesis", "equals"]) await calculatorKey(key);
+  assert.deepEqual(await calculatorState(), ["70", "7 × (8 + 2) ="], "Keypad calculates with smart parentheses");
+  await calculatorKey("×");
+  await calculatorKey("negate");
+  await calculatorKey("2");
+  assert.deepEqual(await calculatorState(), ["70 × −2", "= −140"], "Operators continue from the answer with a live preview");
+  await calculatorInput.sendKeys(Key.ESCAPE);
+  await calculatorInput.sendKeys("2^10", Key.ENTER);
+  assert.deepEqual(await calculatorState(), ["1024", "2^10 ="], "Keyboard input calculates");
+  await calculatorInput.sendKeys("5");
+  assert.equal((await calculatorState())[0], "5", "Typing a digit after an answer starts over");
+  await calculatorInput.sendKeys(Key.BACK_SPACE);
+  assert.equal((await calculatorState())[0], "", "Backspace deletes");
+  await calculatorInput.sendKeys("1/0", Key.ENTER);
+  assert.deepEqual(await calculatorState(), ["1 ÷ 0", "Can't divide by zero"], "Errors are explained");
+  assert.deepEqual(await script('return browser.storage.local.get("calculator").then(v => v.calculator.history.map(item => item.expression))'),
+    ["2^10", "7 × (8 + 2)"], "Calculator history persisted, newest first");
+  assert.equal(await script(`const card = document.querySelector('[data-widget="calculator"]'), body = card.querySelector(".widget-body");
+    return body.scrollHeight - body.clientHeight + Math.max(0, card.querySelector('[data-key="equals"]').getBoundingClientRect().bottom - card.getBoundingClientRect().bottom);`),
+  0, "Calculator keypad fits the card");
+  await (await find(".customize-button")).click();
+  await panelReady();
+  await (await find('[aria-label="Show Calculator as the main widget"]')).click();
+  await wait(async () => (await driver.findElements(By.css('[data-main][data-widget="calculator"] .calculator-history li'))).length === 2, "Main calculator shows history");
+  assert.equal(await script(`const items = document.querySelectorAll(".calculator-history li");
+    return items[0].getBoundingClientRect().top > items[1].getBoundingClientRect().top;`), true, "Newest calculation sits at the bottom");
+  await (await find('[aria-label="Stop showing Calculator as the main widget"]')).click();
+  await wait(async () => !(await driver.findElements(By.css("[data-main]"))).length, "Calculator returns to a normal card");
   await openWallpapers();
   for (const color of ["red", "green"]) {
     const data = await script(`const canvas = document.createElement("canvas");
@@ -357,7 +391,7 @@ try {
   await information.sendKeys(Key.ESCAPE);
   await wait(() => script('return !document.querySelector("#wallpaper-credit").matches(":popover-open")'), "Escape closes information");
   const firstOrder = await script('return [...document.querySelectorAll("[data-widget]")].map(card => card.dataset.widget).join()');
-  assert.match(firstOrder, /^converter,pictureOfTheDay,lists/, "Former main widget stays first");
+  assert.match(firstOrder, /^calculator,converter,pictureOfTheDay,lists/, "Former main widgets stay first");
   await driver.switchTo().window(second);
   await wait(async () => (await script('return [...document.querySelectorAll("[data-widget]")].map(card => card.dataset.widget).join()')) === firstOrder, "Layout synchronized");
   await wait(async () => (await cardAlpha()) === "0.9", "Opacity synchronized across tabs");
@@ -401,7 +435,7 @@ try {
   assert.match(await text(".tasks .task-row label"), /Read my notes/);
   assert.ok(await (await find(".tasks .task-row input")).isSelected());
   assert.equal((await driver.findElements(By.css('[data-widget="clocks"]'))).length, 0);
-  console.log(`Firefox ${version}: equal cards, widget menus, converter, timer editing, list migration, reordering, wallpaper info, nine-point framing, zoom, black-bar pixels in landscape/portrait, cross-tab/reload persistence and native light/dark colors passed.`);
+  console.log(`Firefox ${version}: equal cards, widget menus, converter, calculator, timer editing, list migration, reordering, wallpaper info, nine-point framing, zoom, black-bar pixels in landscape/portrait, cross-tab/reload persistence and native light/dark colors passed.`);
 } finally {
   await driver.quit();
   await rm(imageDirectory, { recursive: true, force: true });

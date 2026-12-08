@@ -12,6 +12,8 @@ export function Icon({ name }) {
       {[1.6, 6.4, 11.2].map(x => <rect key={x} x={x} y="10" width="3.2" height="4.4" rx="1" />)}</g>}
     {name === "mainOn" && <><rect x="1" y="1" width="14" height="7.2" rx="1.6" />
       {[1, 6, 11].map(x => <rect key={x} x={x} y="9.6" width="4" height="5.4" rx="1.3" opacity=".4" />)}</>}
+    {name === "backspace" && <g fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round">
+      <path d="M5.2 3h8.3c.6 0 1 .4 1 1v8c0 .6-.4 1-1 1H5.2L1.4 8z" /><path d="m7.5 6 4 4m0-4-4 4" /></g>}
     {name === "grip" && <>{[4, 8, 12].flatMap(cy => [5, 11].map(cx => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="1" />))}</>}
   </svg>;
 }
