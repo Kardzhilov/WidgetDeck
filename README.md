@@ -89,6 +89,7 @@ Extraction reads Git blobs from the pinned commit, not mutable checkout files. T
 | Area | How it is used |
 | --- | --- |
 | [Standalone page](src/newtab.jsx) and [styles](src/newtab.css) | Uses the pinned [Firefox design tokens](upstream/firefox/toolkit/themes/shared/design-system/dist/), Mozilla's gear glyph and switch tokens, and the Nova new-tab customization panel and photo-card styles. The build maps the privileged stylesheet URL to its local copy and selects Nova without accessing browser preferences. |
+| [Extension icon](extension/icons/widgetdeck.svg) | Adapted from Lucide's layout-dashboard icon; the [ISC license and source](extension/licenses/lucide.txt) are included in the package. The [64px PNG](extension/icons/widgetdeck-64.png) is suitable for the Firefox Add-ons listing. |
 | [Local widgets](src/local/) | Uses the upstream clock row, clock helpers and list illustration directly. Timer and list UIs adapt the upstream interactions to native HTML and local extension storage instead of Firefox's internal feeds. |
 | [Calculator](src/calculator/) | A dependency-free expression parser written for this extension; it never uses `eval`. The backspace glyph is drawn to match Mozilla's icon style. |
 | [Converter](src/converter/) | A dependency-free parser and unit table written for this extension. It uses Mozilla's copy glyph. |

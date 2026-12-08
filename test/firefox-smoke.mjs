@@ -86,6 +86,20 @@ try {
   assert.equal(await driver.getTitle(), "New Tab");
   assert.equal(await script("return browser.runtime.getManifest().name"), "WidgetDeck");
   assert.equal(await script("return browser.runtime.id"), "newtab-plus@kardzhilov.github.io", "Existing add-on identity is preserved");
+  const icons = await script(`return Promise.all(Object.entries(browser.runtime.getManifest().icons).map(async ([size, path]) => {
+    const image = new Image();
+    image.src = browser.runtime.getURL(path);
+    await image.decode();
+    return { size: Number(size), width: image.naturalWidth, height: image.naturalHeight };
+  }));`);
+  assert.ok(icons.some(icon => icon.size === 32) && icons.some(icon => icon.size === 64), "Standard and high-resolution add-on icons are available");
+  for (const icon of icons) assert.deepEqual([icon.width, icon.height], [icon.size, icon.size], "Add-on icon has the declared dimensions");
+  await driver.setContext("chrome");
+  assert.equal(await script("return gBrowser.getIcon(gBrowser.selectedTab)"), null, "The New Tab page does not gain a favicon");
+  const selectedIcon = await script(`const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
+    return AddonManager.getAddonByID("newtab-plus@kardzhilov.github.io").then(addon => AddonManager.getPreferredIconURL(addon, 32, window));`);
+  assert.match(selectedIcon, /\/icons\/widgetdeck-(32|64|128|512)\.png$/, "Firefox selects the packaged add-on icon");
+  await driver.setContext("content");
   assert.deepEqual(await script('return [...document.querySelectorAll("[data-widget]")].map(el => el.dataset.widget)'), ["pictureOfTheDay"]);
   assert.equal((await driver.findElements(By.css("input[type=search][name=q], .top-sites"))).length, 0);
 

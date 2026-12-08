@@ -3,6 +3,12 @@
   "name": "WidgetDeck",
   "description": "A customizable, widget-only new tab for Firefox.",
   "version": "0.1.0",
+  "icons": {
+    "32": "icons/widgetdeck-32.png",
+    "64": "icons/widgetdeck-64.png",
+    "128": "icons/widgetdeck-128.png",
+    "512": "icons/widgetdeck-512.png"
+  },
   "browser_specific_settings": {
     "gecko": {
       "id": "newtab-plus@kardzhilov.github.io",
